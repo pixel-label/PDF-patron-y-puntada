@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Editor PDF</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .panel { width: 300px; }
+
+    iframe {
+      width: 794px;
+      height: 1123px;
+      border: 1px solid #ccc;
+    }
+
+    input, textarea {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+    }
+
+    textarea { height: 200px; }
+
+    button {
+      padding: 10px;
+      background: black;
+      color: white;
+      border: none;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .drop {
+      border: 2px dashed #aaa;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="panel">
+
+  <h3>Editor</h3>
+
+  <input id="titulo" placeholder="Título"/>
+  <input id="talles" placeholder="Talles"/>
+  <input id="piezas" placeholder="Cantidad de piezas"/>
+
+  <div class="drop" id="drop">
+    Arrastrá imagen o hacé click
+  </div>
+
+  <textarea id="contenido" placeholder='Texto (usar "Títulos entre comillas")'></textarea>
+
+  <button onclick="preview()">Ver preview</button>
+  <button onclick="pdf()">Generar PDF</button>
+
+</div>
+
+<iframe id="preview"></iframe>
+
+<script>
+let imagenBase64 = "";
+
+const drop = document.getElementById("drop");
+
+drop.onclick = () => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+
+  input.onchange = e => cargarImagen(e.target.files[0]);
+  input.click();
+};
+
+drop.ondragover = e => e.preventDefault();
+
+drop.ondrop = e => {
+  e.preventDefault();
+  cargarImagen(e.dataTransfer.files[0]);
+};
+
+function cargarImagen(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    imagenBase64 = e.target.result;
+    drop.innerText = "Imagen cargada ✔";
+  };
+  reader.readAsDataURL(file);
+}
+
+function datos() {
+  return {
+    titulo: document.getElementById('titulo').value,
+    talles: document.getElementById('talles').value,
+    piezas: document.getElementById('piezas').value,
+    contenido: document.getElementById('contenido').value,
+    imagen: imagenBase64
+  };
+}
+
+async function preview() {
+  const res = await fetch('/preview', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(datos())
+  });
+
+  document.getElementById('preview').srcdoc = await res.text();
+}
+
+async function pdf() {
+  const res = await fetch('/generar-pdf', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(datos())
+  });
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'archivo.pdf';
+  a.click();
+}
+</script>
+
+</body>
+</html>
