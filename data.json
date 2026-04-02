@@ -1,0 +1,44 @@
+{
+  "titulo": "M01 - Bermuda con cinturón",
+  "imagen": "https://via.placeholder.com/800x600",
+  "contenido": "
+  <div class='bloque'>
+    <div class='subtitulo'>Talles</div>
+    36 – 40 – 44 – 48
+  </div>
+
+  <div class='bloque'>
+    <div class='subtitulo'>Cantidad de piezas</div>
+    5 + vistas y tapas
+  </div>
+
+  <div class='bloque'>
+    <div class='subtitulo'>Materiales necesarios</div>
+    <ul>
+      <li>1,25 m de tela de lino</li>
+      <li>1 cierre</li>
+      <li>1 botón de 16 mm</li>
+      <li>1 hebilla de 6 cm</li>
+      <li>Entretela adhesiva</li>
+      <li>Hilo al tono</li>
+    </ul>
+  </div>
+
+  <div class='bloque'>
+    <div class='subtitulo'>Corte de las piezas</div>
+    <ul>
+      <li>Delantero (x2)</li>
+      <li>Trasero (x2)</li>
+      <li>Bolsillos</li>
+    </ul>
+  </div>
+
+  <div class='bloque'>
+    <div class='subtitulo'>Confección</div>
+    <p>
+      Aplicá entretela en el revés de las vistas y planchá.
+      Cosé los pliegues del delantero y las pinzas del trasero.
+    </p>
+  </div>
+  "
+}

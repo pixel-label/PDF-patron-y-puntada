@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    @font-face {
+      font-family: 'Alegreya';
+      src: url('fonts/Alegreya-Regular.ttf');
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: 'Alegreya';
+      src: url('fonts/Alegreya-Bold.ttf');
+      font-weight: 700;
+    }
+
+    body {
+      margin: 0;
+      width: 794px;
+      height: 1123px;
+      font-family: 'Alegreya', serif;
+    }
+
+    .contenido-pagina {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      right: 40px;
+      bottom: 50px;
+    }
+
+    .header {
+      position: relative;
+      height: 100px;
+    }
+
+    .logo {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 110px;
+    }
+
+    .titulo-container {
+      position: absolute;
+      left: 240px;
+      width: 235px;
+      height: 60px;
+      overflow: hidden;
+    }
+
+    .titulo {
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .bloque-info {
+      position: absolute;
+      left: 240px;
+      font-size: 13px;
+    }
+
+    .talles { top: 60px; }
+    .piezas { top: 78px; }
+
+    .label { font-weight: 700; }
+
+    /* LINEA */
+    .linea {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .linea-negra {
+      flex: 1;
+      height: 3px;
+      background: black;
+    }
+
+    .linea-color {
+      width: 113px;
+      height: 3px;
+      background: #998675;
+    }
+
+    /* COLUMNAS */
+    .columnas {
+      margin-top: 20px;
+      column-count: 3;
+      column-gap: 20px;
+      font-size: 13px;
+      line-height: 16px;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+    }
+
+    /* 🔥 BLOQUE QUE NO SE ROMPE */
+    .bloque-seccion {
+      break-inside: avoid;
+      margin-bottom: 10px;
+    }
+
+    .titulo-seccion {
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .imagen {
+      width: 100%;
+      display: block;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="contenido-pagina">
+
+  <div class="header">
+    <img src="http://localhost:3000/assets/logo.png" class="logo"/>
+
+    <div class="titulo-container">
+      <div id="titulo" class="titulo">{{titulo}}</div>
+    </div>
+
+    <div class="bloque-info talles">
+      <span class="label">Talles:</span> {{talles}}
+    </div>
+
+    <div class="bloque-info piezas">
+      <span class="label">Cantidad de piezas:</span> {{piezas}}
+    </div>
+  </div>
+
+  <div class="linea">
+    <div class="linea-negra"></div>
+    <div class="linea-color"></div>
+  </div>
+
+  <div class="columnas" id="contenido"></div>
+
+</div>
+
+<script>
+function ajustarTexto() {
+  const el = document.getElementById("titulo");
+  let size = 28;
+
+  el.style.fontSize = size + "px";
+
+  while (el.scrollHeight > el.parentElement.clientHeight && size > 10) {
+    size--;
+    el.style.fontSize = size + "px";
+  }
+}
+
+function procesarContenido() {
+  const cont = document.getElementById("contenido");
+
+  const textoOriginal = `{{contenido}}`;
+  const imagen = `{{imagen}}`;
+
+  let html = "";
+
+  if (imagen && imagen !== "") {
+    html += `<img src="${imagen}" class="imagen"/>`;
+  }
+
+  let partes = textoOriginal.split('"');
+
+  for (let i = 0; i < partes.length; i++) {
+    if (i % 2 === 1) {
+      let titulo = partes[i];
+      let texto = partes[i + 1] || "";
+
+      let parrafos = texto.split("\n")
+        .map(p => p.trim())
+        .filter(p => p !== "");
+
+      let primerParrafo = parrafos.shift() || "";
+
+      html += `<div class="bloque-seccion">
+                <div class="titulo-seccion">${titulo}</div>
+                <p>${primerParrafo}</p>
+              </div>`;
+
+      // resto de párrafos normales
+      parrafos.forEach(p => {
+        html += `<p>${p}</p>`;
+      });
+
+      i++; // saltamos el contenido ya usado
+    } else {
+      partes[i].split("\n").forEach(p => {
+        let limpio = p.trim();
+        if (limpio !== "") {
+          html += `<p>${limpio}</p>`;
+        }
+      });
+    }
+  }
+
+  cont.innerHTML = html;
+}
+
+window.onload = () => {
+  ajustarTexto();
+  procesarContenido();
+};
+</script>
+
+</body>
+</html>
